@@ -56,7 +56,6 @@ valid = february.dropna(subset=features + [target])
 print("1 月训练：", len(train), train["FlightDate"].min(), train["FlightDate"].max())
 print("2 月测试：", len(valid), valid["FlightDate"].min(), valid["FlightDate"].max())
 
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import average_precision_score
 
@@ -66,8 +65,6 @@ forest = RandomForestClassifier(
     random_state=42,
 )
 forest.fit(train[features], train[target])
-# print("随机森林参数：", forest.get_params())
-# print("随机森林特征：", forest.feature_names_in_)
 
 y_valid = valid[target]
 
@@ -101,61 +98,6 @@ print("训练 / 测试行数：", len(train), len(valid))
 print(f"同分基线 AP:{y_valid.mean():.4f}")
 
 print(f"随机森林 AP:{average_precision_score(y_valid, forest_scores):.4f}")
-
-
-
-# # print("训练行数、异常率：", len(train), train[target].mean())
-# # print("验证行数、异常率：", len(valid), valid[target].mean())
-# # print(export_text(tree, feature_names=features))
-
-# # valid_scores = tree.predict_proba(valid[features])[:, 1]
-# # # print(pd.Series(valid_scores).value_counts().sort_index())
-# # score_check = valid.assign(risk_score=valid_scores)
-
-# # print(
-# #     score_check.groupby("risk_score")["is_disrupted"]
-# #     .agg(flight_count="size", actual_rate="mean")
-# #     .sort_index(ascending=False)
-# # )
-# # from sklearn.metrics import average_precision_score
-
-# # y_valid = valid["is_disrupted"]
-# # print("决策树 AP:", average_precision_score(y_valid, valid_scores))
-# # print("同分基线 AP:", y_valid.mean())
-
-# daily = (
-#     model_data.groupby("FlightDate")["is_disrupted"]
-#     .agg(flight_count="size", disrupted_count="sum", disrupted_rate="mean")
-#     .sort_index()
-# )
-
-# print(daily.to_string())
-
-# con.sql("""
-#     WITH hourly_flights AS (
-#         SELECT
-#             CAST(SUBSTR(CRSDepTime, 1, 2) AS INTEGER) - 1 AS score_hour,
-#             ArrDel15
-#         FROM read_csv_auto(
-#             'D:/risk strategy/On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2025_1.csv'
-#         )
-#         WHERE Origin = 'JFK'
-#           AND FlightDate = DATE '2025-01-20'
-#           AND regexp_full_match(CRSDepTime, '(0[1-9]|1[0-9]|2[0-3])[0-5][0-9]')
-#     )
-#     SELECT
-#         score_hour,
-#         COUNT(*) FILTER (WHERE ArrDel15 IN (0, 1)) AS arrival_count,
-#         COUNT(*) FILTER (WHERE ArrDel15 = 1) AS arrival_delay_count,
-#         ROUND(
-#             100.0 * COUNT(*) FILTER (WHERE ArrDel15 = 1)
-#             / NULLIF(COUNT(*) FILTER (WHERE ArrDel15 IN (0, 1)), 0),
-#             1
-#         ) AS arrival_delay_pct
-#     FROM hourly_flights
-#     GROUP BY score_hour
-#     ORDER BY score_hour
-# """).show()
 
 # 两个模型共用一次固定随机顺序，用来处理同分航班。
 review = valid.assign(
